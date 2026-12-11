@@ -12,6 +12,18 @@ import webbrowser
 from pathlib import Path
 
 
+def _configure_stdio() -> None:
+    """Prevent UnicodeEncodeError on Windows consoles using cp1252 / non-UTF-8 codepages."""
+    os.environ.setdefault("PYTHONUTF8", "1")
+    os.environ.setdefault("PYTHONIOENCODING", "utf-8")
+    for stream in (sys.stdout, sys.stderr):
+        if stream is not None and hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
+
+
 def _find_free_port(preferred: int = 8501) -> int:
     """Return preferred port if available, otherwise pick any free localhost port."""
     for port in (preferred, 0):
@@ -40,9 +52,9 @@ def _open_browser_when_ready(url: str, health_url: str, timeout_sec: float = 45.
         try:
             with urllib.request.urlopen(health_url, timeout=1.5) as resp:
                 if resp.status == 200:
-                    print(f"\n[OK] 应用已就绪，正在自动打开浏览器：{url}")
-                    print("     （如未自动打开，请复制上方网址到 Edge / Chrome 浏览器）")
-                    print("     （使用完毕后直接关闭此窗口即可退出程序）\n")
+                    print(f"\n[OK] App ready! Opening browser: {url}")
+                    print("     Keep this window open while using the app.")
+                    print("     Close this window to exit.\n")
                     webbrowser.open(url)
                     return
         except Exception:
@@ -50,7 +62,14 @@ def _open_browser_when_ready(url: str, health_url: str, timeout_sec: float = 45.
 
 
 def main() -> None:
+    _configure_stdio()
     app_path = _resolve_app_path()
+
+    # Ensure bundled app directory is importable by Streamlit script runner
+    app_dir_str = str(app_path.parent)
+    if app_dir_str not in sys.path:
+        sys.path.insert(0, app_dir_str)
+
     port = int(os.environ.get("GRE_T_PORT", _find_free_port(8501)))
     no_browser = os.environ.get("GRE_T_NO_BROWSER", "").lower() in {"1", "true", "yes"}
 
@@ -58,9 +77,9 @@ def main() -> None:
     health_url = f"{url}/_stcore/health"
 
     print("============================================================")
-    print("  秘鲁 GRE-T 车牌归属与转包合规自动核对系统")
+    print("  Peru GRE-T Compliance Checker (MTC & Subcontract Audit)")
     print("============================================================")
-    print(f"正在启动本地服务 ({url})，请稍候...")
+    print(f"Starting local server at {url} ...")
 
     if not no_browser:
         threading.Thread(
@@ -70,7 +89,11 @@ def main() -> None:
         ).start()
 
     # Ensure writable data directory exists next to the executable
-    exe_dir = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else app_path.parent
+    exe_dir = (
+        Path(sys.executable).resolve().parent
+        if getattr(sys, "frozen", False)
+        else app_path.parent
+    )
     (exe_dir / "data").mkdir(parents=True, exist_ok=True)
 
     from streamlit.web import cli as stcli

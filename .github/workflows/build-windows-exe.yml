@@ -47,6 +47,9 @@ jobs:
             --hidden-import lxml._elementpath `
             --hidden-import openpyxl `
             --hidden-import requests `
+            --hidden-import pandas `
+            --hidden-import config `
+            --collect-submodules modules `
             --add-data "app.py;." `
             --add-data "config.py;." `
             --add-data "modules;modules" `
@@ -93,7 +96,8 @@ jobs:
             try {
               $resp = Invoke-WebRequest -Uri "http://127.0.0.1:18501/_stcore/health" -UseBasicParsing -TimeoutSec 2
               if ($resp.StatusCode -eq 200) {
-                Write-Host "Smoke test PASSED: Streamlit health endpoint returned 200 OK!"
+                $rootResp = Invoke-WebRequest -Uri "http://127.0.0.1:18501/" -UseBasicParsing -TimeoutSec 5
+                Write-Host "Smoke test PASSED: health=200, root=$($rootResp.StatusCode)"
                 $ok = $true
                 break
               }
