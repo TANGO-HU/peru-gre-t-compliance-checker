@@ -64,8 +64,10 @@ def test_parse_gre_xml_party_id_subcontractor_and_trailers():
 
 
 def test_parse_sample_customer_assigned_account_id():
-    with open("/home/antigravity/samples/20100039207-31-V001-00001002.xml", "rb") as f:
-        rec = parse_gre_xml_bytes(f.read(), filename="20100039207-31-V001-00001002.xml")
+    from config import SAMPLES_DIR
+
+    sample_path = SAMPLES_DIR / "20100039207-31-V001-00001002.xml"
+    rec = parse_gre_xml_bytes(sample_path.read_bytes(), filename=sample_path.name)
     assert rec.gre_number == "V001-00001002"
     assert rec.issuer_ruc == "20100039207"
     assert rec.main_plate == "A6G989"
