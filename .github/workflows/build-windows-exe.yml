@@ -1,0 +1,138 @@
+name: Build Windows Standalone EXE
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install build & test dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-exe.txt pytest
+
+      - name: Run unit tests on Windows
+        shell: pwsh
+        run: pytest -v
+
+      - name: Build Windows executable with PyInstaller
+        shell: pwsh
+        run: |
+          python -m PyInstaller --noconfirm --clean `
+            --onedir `
+            --console `
+            --name "GRE_T_Checker" `
+            --collect-all streamlit `
+            --copy-metadata streamlit `
+            --copy-metadata altair `
+            --copy-metadata packaging `
+            --hidden-import lxml._elementpath `
+            --hidden-import openpyxl `
+            --hidden-import requests `
+            --add-data "app.py;." `
+            --add-data "config.py;." `
+            --add-data "modules;modules" `
+            --add-data "samples;samples" `
+            --add-data ".streamlit;.streamlit" `
+            --exclude-module playwright `
+            --exclude-module pytest `
+            --exclude-module tkinter `
+            launcher.py
+
+      - name: Prepare distribution folder
+        shell: pwsh
+        run: |
+          Copy-Item -Path "samples" -Destination "dist\GRE_T_Checker\samples" -Recurse -Force
+          @"
+          秘鲁 GRE-T 车牌归属与转包合规自动核对系统 (Windows 绿色免安装版)
+          ================================================================
+
+          使用方法：
+          1. 将整个压缩包完整解压到任意目录（不要在压缩包预览窗口里直接双击运行）。
+          2. 双击运行 GRE_T_Checker.exe。
+          3. 等待 3~5 秒，系统会自动在默认浏览器（Edge / Chrome）打开核对页面。
+          4. 本地 SQLite 缓存保存在同级目录 data\mtc_cache.db（默认有效 15 天）。
+          5. 使用完毕后，直接关闭黑色命令行窗口即可退出程序。
+
+          注意：
+          - 如 Windows Defender 首次弹出“已保护你的电脑”，点击“更多信息 -> 仍要运行”即可。
+          - 请勿单独把 GRE_T_Checker.exe 拖出文件夹，需保留同目录的 _internal 文件夹。
+          "@ | Out-File -FilePath "dist\GRE_T_Checker\使用说明.txt" -Encoding utf8
+
+      - name: Smoke test compiled GRE_T_Checker.exe
+        shell: pwsh
+        run: |
+          $env:GRE_T_NO_BROWSER = "1"
+          $env:GRE_T_PORT = "18501"
+          $proc = Start-Process -FilePath "dist\GRE_T_Checker\GRE_T_Checker.exe" -PassThru -NoNewWindow
+          $ok = $false
+          for ($i = 0; $i -lt 60; $i++) {
+            Start-Sleep -Seconds 1
+            if ($proc.HasExited) {
+              Write-Error "GRE_T_Checker.exe exited prematurely with code $($proc.ExitCode)"
+              exit 1
+            }
+            try {
+              $resp = Invoke-WebRequest -Uri "http://127.0.0.1:18501/_stcore/health" -UseBasicParsing -TimeoutSec 2
+              if ($resp.StatusCode -eq 200) {
+                Write-Host "Smoke test PASSED: Streamlit health endpoint returned 200 OK!"
+                $ok = $true
+                break
+              }
+            } catch {
+              # Still booting
+            }
+          }
+          if (-not $proc.HasExited) {
+            Stop-Process -Id $proc.Id -Force
+          }
+          if (-not $ok) {
+            Write-Error "Smoke test FAILED: Streamlit did not become healthy within 60 seconds."
+            exit 1
+          }
+
+      - name: Compress Windows portable package
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "dist\GRE_T_Checker" -DestinationPath "GRE_T_Checker_Windows.zip" -Force
+          Get-Item "GRE_T_Checker_Windows.zip" | Select-Object Name, Length
+
+      - name: Upload Windows EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GRE_T_Checker_Windows
+          path: GRE_T_Checker_Windows.zip
+          retention-days: 90
+
+      - name: Publish latest GitHub Release with direct download
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME } else { "latest-windows" }
+          $exists = gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag GRE_T_Checker_Windows.zip --clobber
+          } else {
+            gh release create $tag GRE_T_Checker_Windows.zip `
+              --title "秘鲁 GRE-T 合规核对工具 (Windows 免安装版)" `
+              --notes "解压 GRE_T_Checker_Windows.zip 后双击 GRE_T_Checker.exe 即可使用，无需安装 Python 或浏览器内核。"
+          }

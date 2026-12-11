@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DespatchAdvice xmlns="urn:oasis:names:specification:ubl:schema:xsd:DespatchAdvice-2"
+                xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
+                xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+    <cbc:UBLVersionID>2.1</cbc:UBLVersionID>
+    <cbc:CustomizationID>2.0</cbc:CustomizationID>
+    <cbc:ID>V001-00001001</cbc:ID>
+    <cbc:IssueDate>2026-12-10</cbc:IssueDate>
+    <cbc:DespatchAdviceTypeCode>31</cbc:DespatchAdviceTypeCode>
+    <cac:DespatchSupplierParty>
+        <cac:Party>
+            <cac:PartyIdentification>
+                <cbc:ID schemeID="6">20100039207</cbc:ID>
+            </cac:PartyIdentification>
+            <cac:PartyLegalEntity>
+                <cbc:RegistrationName>RANSA COMERCIAL S.A.C</cbc:RegistrationName>
+            </cac:PartyLegalEntity>
+        </cac:Party>
+    </cac:DespatchSupplierParty>
+    <cac:Shipment>
+        <cbc:ID>SUNAT_Envio</cbc:ID>
+        <cbc:GrossWeightMeasure unitCode="KGM">18500.000</cbc:GrossWeightMeasure>
+        <cac:TransportHandlingUnit>
+            <cac:TransportEquipment>
+                <cbc:ID>A6G-989</cbc:ID>
+                <cac:ApplicableTransportMeans>
+                    <cbc:RegistrationNationalityID>15M22024974E</cbc:RegistrationNationalityID>
+                </cac:ApplicableTransportMeans>
+            </cac:TransportEquipment>
+        </cac:TransportHandlingUnit>
+    </cac:Shipment>
+</DespatchAdvice>

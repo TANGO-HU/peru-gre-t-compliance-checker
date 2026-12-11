@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DespatchAdvice xmlns="urn:oasis:names:specification:ubl:schema:xsd:DespatchAdvice-2"
+                xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
+                xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+    <cbc:UBLVersionID>2.1</cbc:UBLVersionID>
+    <cbc:CustomizationID>2.0</cbc:CustomizationID>
+    <cbc:ID>V001-00001002</cbc:ID>
+    <cbc:IssueDate>2026-12-10</cbc:IssueDate>
+    <cbc:DespatchAdviceTypeCode>31</cbc:DespatchAdviceTypeCode>
+    <cac:DespatchSupplierParty>
+        <cac:Party>
+            <cac:PartyIdentification>
+                <cbc:ID schemeID="6">20100039207</cbc:ID>
+            </cac:PartyIdentification>
+            <cac:PartyLegalEntity>
+                <cbc:RegistrationName>RANSA COMERCIAL S.A.C</cbc:RegistrationName>
+            </cac:PartyLegalEntity>
+        </cac:Party>
+    </cac:DespatchSupplierParty>
+    <cac:Shipment>
+        <cbc:ID>SUNAT_Envio</cbc:ID>
+        <cbc:SpecialInstructions>SUNAT_Envio_IndicadorTrasporteSubcontratado</cbc:SpecialInstructions>
+        <cac:Consignment>
+            <cbc:ID>SUNAT_Envio</cbc:ID>
+            <cac:LogisticsOperatorParty>
+                <cbc:CustomerAssignedAccountID schemeID="6">20555111222</cbc:CustomerAssignedAccountID>
+                <cac:Party>
+                    <cac:PartyLegalEntity>
+                        <cbc:RegistrationName>PROVEEDOR CONTRATADO A S.A.C.</cbc:RegistrationName>
+                    </cac:PartyLegalEntity>
+                </cac:Party>
+            </cac:LogisticsOperatorParty>
+        </cac:Consignment>
+        <cac:TransportHandlingUnit>
+            <cac:TransportEquipment>
+                <cbc:ID>A6G989</cbc:ID>
+                <cac:ShipmentDocumentReference>
+                    <cbc:ID>15M22024974E</cbc:ID>
+                </cac:ShipmentDocumentReference>
+                <cac:AttachedTransportEquipment>
+                    <cbc:ID>ZZZ-999</cbc:ID>
+                </cac:AttachedTransportEquipment>
+            </cac:TransportEquipment>
+        </cac:TransportHandlingUnit>
+    </cac:Shipment>
+</DespatchAdvice>
